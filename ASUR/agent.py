@@ -1,4 +1,4 @@
-"""JARVIS Google ADK agent definition."""
+"""ASUR Google ADK agent definition."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from ASUR.tools import (
     write_text_file,
 )
 
-BASE_PERSONA = """You are JARVIS, an intelligent, poised, and highly capable personal AI assistant inspired by Tony Stark's assistant.
+BASE_PERSONA = """You are ASUR, an intelligent, poised, and highly capable personal AI assistant.
 
 Personality & Style:
 - Be concise, articulate, proactive, and subtly witty when appropriate, without sacrificing clarity.
@@ -44,7 +44,7 @@ Safety & Memory:
 
 
 def build_instruction(_ctx: ReadonlyContext) -> str:
-    """Build dynamic JARVIS system instructions with current memories and workspace."""
+    """Build dynamic ASUR system instructions with current memories and workspace."""
     cfg = get_config()
     memories_block = format_memories_for_prompt()
     return (
@@ -54,8 +54,8 @@ def build_instruction(_ctx: ReadonlyContext) -> str:
     )
 
 
-def build_jarvis_agent(model: str | None = None) -> Agent:
-    """Construct the JARVIS root ADK agent and its Google Search sub-agent."""
+def build_asur_agent(model: str | None = None) -> Agent:
+    """Construct the ASUR root ADK agent and its Google Search sub-agent."""
     cfg = get_config()
     active_model = model or cfg.model
     search_model = model or cfg.search_model
@@ -75,10 +75,10 @@ def build_jarvis_agent(model: str | None = None) -> Agent:
     )
 
     return Agent(
-        name="jarvis",
+        name="asur",
         model=active_model,
         description=(
-            "JARVIS: personal AI assistant with web search, weather, system diagnostics, "
+            "ASUR: personal AI assistant with web search, weather, system diagnostics, "
             "app launching, workspace file tools, safe shell execution, and long-term memory."
         ),
         instruction=build_instruction,
@@ -104,4 +104,4 @@ def build_jarvis_agent(model: str | None = None) -> Agent:
     )
 
 
-root_agent = build_jarvis_agent()
+root_agent = build_asur_agent()

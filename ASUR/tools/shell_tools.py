@@ -72,7 +72,7 @@ def run_shell_command(command: str, timeout_seconds: int = 20) -> dict[str, Any]
                 "status": "confirmation_required",
                 "message": (
                     "Shell execution requires interactive CLI confirmation or "
-                    "JARVIS_ALLOW_HEADLESS_SHELL=true."
+                    "ASUR_ALLOW_HEADLESS_SHELL=true."
                 ),
                 "command": command,
             }

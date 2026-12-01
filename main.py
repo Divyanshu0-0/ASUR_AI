@@ -1,4 +1,4 @@
-"""Entrypoint for the JARVIS AI agent."""
+"""Entrypoint for the ASUR AI agent."""
 
 from ASUR.cli import main
 

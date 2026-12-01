@@ -1,4 +1,4 @@
-"""System diagnostics, application launcher, and clipboard tools for JARVIS."""
+"""System diagnostics, application launcher, and clipboard tools for ASUR."""
 
 from __future__ import annotations
 

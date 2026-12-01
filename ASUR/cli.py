@@ -1,4 +1,4 @@
-"""Interactive Rich terminal CLI and optional voice loop for JARVIS."""
+"""Interactive Rich terminal CLI and optional voice loop for ASUR."""
 
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.table import Table
 
-from ASUR.agent import build_jarvis_agent
+from ASUR.agent import build_asur_agent
 from ASUR.config import PROJECT_ROOT, get_config
 from ASUR.tools import get_system_status, recall_memories, set_shell_confirm_handler
 from ASUR.voice import VoiceManager
 
-APP_NAME = "jarvis_app"
+APP_NAME = "asur_app"
 USER_ID = "local_user"
 
 console = Console()
@@ -41,7 +41,7 @@ def _confirm_shell_prompt(command: str) -> bool:
 def _print_banner(model_name: str, voice_on: bool, speak_on: bool) -> None:
     cfg = get_config()
     banner = (
-        f"[bold cyan]J.A.R.V.I.S.[/bold cyan]  |  Model: [green]{model_name}[/green]\n"
+        f"[bold cyan]A.S.U.R.[/bold cyan]  |  Model: [green]{model_name}[/green]\n"
         f"Workspace: [dim]{cfg.workspace_root}[/dim]\n"
         f"Voice Input: [magenta]{'ON' if voice_on else 'OFF'}[/magenta]  |  "
         f"Spoken Replies: [magenta]{'ON' if speak_on else 'OFF'}[/magenta]\n"
@@ -52,11 +52,11 @@ def _print_banner(model_name: str, voice_on: bool, speak_on: bool) -> None:
 
 
 def _print_help() -> None:
-    table = Table(title="JARVIS Commands", border_style="cyan")
+    table = Table(title="ASUR Commands", border_style="cyan")
     table.add_column("Command", style="bold cyan")
     table.add_column("Description")
     rows = [
-        ("/mic", "Record one push-to-talk voice command and send it to JARVIS"),
+        ("/mic", "Record one push-to-talk voice command and send it to ASUR"),
         ("/voice", "Toggle full voice mode (mic input + spoken TTS replies)"),
         ("/speak", "Toggle spoken TTS replies for text prompts"),
         ("/memory", "Show all saved long-term memories"),
@@ -64,7 +64,7 @@ def _print_help() -> None:
         ("/model <name>", "Switch Gemini model (e.g., /model gemini-2.5-pro)"),
         ("/clear", "Start a fresh conversation session"),
         ("/help", "Show this command list"),
-        ("/exit", "Shut down JARVIS"),
+        ("/exit", "Shut down ASUR"),
     ]
     for cmd, desc in rows:
         table.add_row(cmd, desc)
@@ -106,7 +106,7 @@ async def _run_turn(
         session_id=session_id,
         new_message=content,
     ):
-        if event.content and event.content.parts and event.author == "jarvis":
+        if event.content and event.content.parts and event.author == "asur":
             text_chunks = [
                 part.text
                 for part in event.content.parts
@@ -118,7 +118,7 @@ async def _run_turn(
 
 
 async def run_cli() -> None:
-    """Launch the interactive JARVIS CLI."""
+    """Launch the interactive ASUR CLI."""
     cfg = get_config()
     if not _has_api_key():
         console.print(
@@ -144,7 +144,7 @@ async def run_cli() -> None:
     session_id = str(uuid.uuid4())
     runner = Runner(
         app_name=APP_NAME,
-        agent=build_jarvis_agent(current_model),
+        agent=build_asur_agent(current_model),
         session_service=session_service,
         auto_create_session=True,
     )
@@ -160,7 +160,7 @@ async def run_cli() -> None:
             else:
                 user_text = console.input("[bold green]You[/bold green] > ").strip()
         except (EOFError, KeyboardInterrupt):
-            console.print("\n[cyan]JARVIS signing off.[/cyan]")
+            console.print("\n[cyan]ASUR signing off.[/cyan]")
             break
 
         content_msg: types.Content | None = None
@@ -174,7 +174,7 @@ async def run_cli() -> None:
                 role="user",
                 parts=[
                     types.Part.from_text(
-                        text="Listen to my voice request and respond concisely as JARVIS."
+                        text="Listen to my voice request and respond concisely as ASUR."
                     ),
                     types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav"),
                 ],
@@ -187,7 +187,7 @@ async def run_cli() -> None:
             arg = parts[1].strip() if len(parts) > 1 else ""
 
             if cmd in {"/exit", "/quit"}:
-                console.print("[cyan]JARVIS signing off, sir.[/cyan]")
+                console.print("[cyan]ASUR signing off, sir.[/cyan]")
                 break
             if cmd == "/help":
                 _print_help()
@@ -228,7 +228,7 @@ async def run_cli() -> None:
                     role="user",
                     parts=[
                         types.Part.from_text(
-                            text="Listen to my voice request and respond concisely as JARVIS."
+                            text="Listen to my voice request and respond concisely as ASUR."
                         ),
                         types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav"),
                     ],
@@ -244,7 +244,7 @@ async def run_cli() -> None:
                 current_model = arg
                 runner = Runner(
                     app_name=APP_NAME,
-                    agent=build_jarvis_agent(current_model),
+                    agent=build_asur_agent(current_model),
                     session_service=session_service,
                     auto_create_session=True,
                 )
@@ -255,7 +255,7 @@ async def run_cli() -> None:
                 continue
         else:
             if user_text.lower() in {"exit", "quit"}:
-                console.print("[cyan]JARVIS signing off, sir.[/cyan]")
+                console.print("[cyan]ASUR signing off, sir.[/cyan]")
                 break
             content_msg = types.Content(
                 role="user",
@@ -266,7 +266,7 @@ async def run_cli() -> None:
             continue
 
         try:
-            with console.status("[cyan]JARVIS is thinking...[/cyan]", spinner="dots"):
+            with console.status("[cyan]ASUR is thinking...[/cyan]", spinner="dots"):
                 reply = await _run_turn(runner, session_id, content_msg)
         except Exception as exc:
             console.print(f"[bold red]Error:[/bold red] {exc}")
@@ -276,7 +276,7 @@ async def run_cli() -> None:
             reply = "(No text response returned.)"
 
         console.print(
-            Panel(Markdown(reply), title="JARVIS", border_style="cyan")
+            Panel(Markdown(reply), title="ASUR", border_style="cyan")
         )
         if speak_replies:
             voice.speak(reply)

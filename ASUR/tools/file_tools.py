@@ -1,4 +1,4 @@
-"""Workspace-scoped file management tools for JARVIS."""
+"""Workspace-scoped file management tools for ASUR."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def _resolve_workspace_path(raw_path: str) -> tuple[Path | None, str | None]:
     except ValueError:
         return None, (
             f"Access denied: '{resolved}' is outside workspace root '{root}'. "
-            "Set JARVIS_WORKSPACE in .env to change the allowed directory."
+            "Set ASUR_WORKSPACE in .env to change the allowed directory."
         )
     return resolved, None
 

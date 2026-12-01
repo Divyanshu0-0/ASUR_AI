@@ -1,4 +1,4 @@
-"""Persistent long-term memory tools for JARVIS."""
+"""Persistent long-term memory tools for ASUR."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Configuration for the JARVIS AI agent."""
+"""Configuration for the ASUR AI agent."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 @dataclass(frozen=True)
-class JarvisConfig:
+class AsurConfig:
     """Runtime settings loaded from environment variables."""
 
     model: str
@@ -33,33 +33,33 @@ class JarvisConfig:
     voice_sample_rate: int
 
     @classmethod
-    def from_env(cls) -> "JarvisConfig":
-        workspace_env = os.getenv("JARVIS_WORKSPACE")
+    def from_env(cls) -> "AsurConfig":
+        workspace_env = os.getenv("ASUR_WORKSPACE")
         workspace_root = (
             Path(workspace_env).expanduser().resolve()
             if workspace_env
             else PROJECT_ROOT
         )
-        memory_env = os.getenv("JARVIS_MEMORY_FILE")
+        memory_env = os.getenv("ASUR_MEMORY_FILE")
         memory_file = (
             Path(memory_env).expanduser().resolve()
             if memory_env
             else PROJECT_ROOT / "data" / "memory.json"
         )
-        model = os.getenv("JARVIS_MODEL", "gemini-2.5-flash")
-        search_model = os.getenv("JARVIS_SEARCH_MODEL", model)
+        model = os.getenv("ASUR_MODEL", "gemini-2.5-flash")
+        search_model = os.getenv("ASUR_SEARCH_MODEL", model)
         return cls(
             model=model,
             search_model=search_model,
             workspace_root=workspace_root,
             memory_file=memory_file,
-            auto_approve_shell=_env_bool("JARVIS_AUTO_APPROVE_SHELL", False),
-            allow_headless_shell=_env_bool("JARVIS_ALLOW_HEADLESS_SHELL", False),
-            tts_rate=int(os.getenv("JARVIS_TTS_RATE", "185")),
-            voice_sample_rate=int(os.getenv("JARVIS_VOICE_SAMPLE_RATE", "16000")),
+            auto_approve_shell=_env_bool("ASUR_AUTO_APPROVE_SHELL", False),
+            allow_headless_shell=_env_bool("ASUR_ALLOW_HEADLESS_SHELL", False),
+            tts_rate=int(os.getenv("ASUR_TTS_RATE", "185")),
+            voice_sample_rate=int(os.getenv("ASUR_VOICE_SAMPLE_RATE", "16000")),
         )
 
 
-def get_config() -> JarvisConfig:
-    """Return the active JARVIS configuration."""
-    return JarvisConfig.from_env()
+def get_config() -> AsurConfig:
+    """Return the active ASUR configuration."""
+    return AsurConfig.from_env()

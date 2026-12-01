@@ -1,4 +1,4 @@
-"""Live weather and webpage fetching tools for JARVIS."""
+"""Live weather and webpage fetching tools for ASUR."""
 
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def fetch_webpage(url: str, max_chars: int = 4000) -> dict[str, Any]:
         with httpx.Client(timeout=12.0, follow_redirects=True) as client:
             resp = client.get(
                 url.strip(),
-                headers={"User-Agent": "JARVIS-Agent/1.0"},
+                headers={"User-Agent": "ASUR-Agent/1.0"},
             )
             resp.raise_for_status()
     except httpx.HTTPError as exc:

@@ -1,10 +1,10 @@
-"""Unit tests for JARVIS tools and ADK agent wiring."""
+"""Unit tests for ASUR tools and ADK agent wiring."""
 
 from __future__ import annotations
 
 import pytest
 
-from ASUR.agent import build_jarvis_agent
+from ASUR.agent import build_asur_agent
 from ASUR.tools import (
     fetch_webpage,
     forget_memory,
@@ -28,7 +28,7 @@ def test_memory_crud_and_prompt_formatting(
     tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mem_file = tmp_path / "memory.json"
-    monkeypatch.setenv("JARVIS_MEMORY_FILE", str(mem_file))
+    monkeypatch.setenv("ASUR_MEMORY_FILE", str(mem_file))
 
     saved = remember_fact("User Name", "Tony", category="fact")
     assert saved["status"] == "saved"
@@ -49,7 +49,7 @@ def test_memory_crud_and_prompt_formatting(
 def test_file_tools_and_workspace_boundary(
     tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("JARVIS_WORKSPACE", str(tmp_path))
+    monkeypatch.setenv("ASUR_WORKSPACE", str(tmp_path))
 
     write_res = write_text_file("notes/todo.txt", "Line 1\nLine 2\n")
     assert write_res["status"] == "ok"
@@ -74,9 +74,9 @@ def test_file_tools_and_workspace_boundary(
 def test_shell_safety_and_confirmation(
     tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("JARVIS_WORKSPACE", str(tmp_path))
-    monkeypatch.setenv("JARVIS_AUTO_APPROVE_SHELL", "false")
-    monkeypatch.setenv("JARVIS_ALLOW_HEADLESS_SHELL", "false")
+    monkeypatch.setenv("ASUR_WORKSPACE", str(tmp_path))
+    monkeypatch.setenv("ASUR_AUTO_APPROVE_SHELL", "false")
+    monkeypatch.setenv("ASUR_ALLOW_HEADLESS_SHELL", "false")
 
     blocked = run_shell_command("rm -rf /")
     assert blocked["status"] == "blocked"
@@ -86,9 +86,9 @@ def test_shell_safety_and_confirmation(
     assert declined["status"] == "cancelled"
 
     set_shell_confirm_handler(lambda _cmd: True)
-    approved = run_shell_command("echo jarvis_ok")
+    approved = run_shell_command("echo asur_ok")
     assert approved["status"] == "ok"
-    assert "jarvis_ok" in approved["stdout"]
+    assert "asur_ok" in approved["stdout"]
     set_shell_confirm_handler(None)
 
 
@@ -112,6 +112,6 @@ def test_system_and_validation_tools() -> None:
 
 
 def test_agent_instantiation() -> None:
-    agent = build_jarvis_agent(model="gemini-2.5-flash")
-    assert agent.name == "jarvis"
+    agent = build_asur_agent(model="gemini-2.5-flash")
+    assert agent.name == "asur"
     assert len(agent.tools) >= 16

@@ -1,5 +1,5 @@
-"""JARVIS AI Agent package."""
+"""ASUR AI Agent package."""
 
-from ASUR.agent import build_jarvis_agent, root_agent
+from ASUR.agent import build_asur_agent, root_agent
 
-__all__ = ["build_jarvis_agent", "root_agent"]
+__all__ = ["build_asur_agent", "root_agent"]
