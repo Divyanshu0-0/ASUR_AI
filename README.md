@@ -8,8 +8,13 @@ A modular personal AI assistant built in Python using **Google Agent Development
 - **System & PC Control**: Live CPU/RAM/disk/battery diagnostics, date/time, browser URL opener, allowlisted desktop app launcher (`notepad`, `calculator`, `explorer`, `chrome`, `edge`, `vscode`, `terminal`, etc.), and clipboard read/write.
 - **Workspace File Management**: List directories, read line ranges, write/append files, and search filenames or text inside the configured workspace root.
 - **Safe Shell Runner**: Blocks destructive command patterns and prompts for `[y/N]` terminal confirmation before executing commands.
-- **Long-Term Memory**: Persistent JSON memory (`data/memory.json`) for facts, preferences, tasks, contacts, and notes, automatically injected into ASUR's context.
-- **Text CLI + Optional Voice Mode**: Rich terminal UI with `/mic` push-to-talk (native Gemini audio understanding), `/voice` continuous voice mode, and `/speak` offline TTS replies (`pyttsx3`).
+- **Long-Term Memory & Persistent Chat History**:
+  - Persistent JSON memory (`data/memory.json`) for facts, preferences, tasks, contacts, and notes, automatically injected into ASUR's context.
+  - Persistent SQLite conversation sessions (`data/sessions.db`) so your chat history survives restarts and can be resumed anytime.
+- **Text CLI + Natural Multilingual Voice Mode**:
+  - Rich terminal UI with live tool status indicators.
+  - Auto-stop silence detection mic capture (`/mic` or `/voice`) with native Gemini audio understanding (English, Hindi, Hinglish, and more).
+  - Natural multilingual voice output via **Gemini TTS** (`gemini-3.8-flash-lite-tts`, with automatic offline `pyttsx3` fallback).
 
 ## Quick Start
 
@@ -39,13 +44,17 @@ A modular personal AI assistant built in Python using **Google Agent Development
 
 | Command | Action |
 |---|---|
-| `/mic` | Record one push-to-talk voice request |
-| `/voice` | Toggle full voice mode (mic input + spoken output) |
+| `/mic [manual]` | Record voice (auto-stops on silence, or `manual` to press Enter) |
+| `/voice` | Toggle full voice mode (auto-stop mic + spoken output) |
 | `/speak` | Toggle spoken TTS replies for text prompts |
+| `/tts <gemini\|offline>` | Switch spoken voice engine |
+| `/voice-name <voice>` | Set Gemini TTS voice (e.g., `Kore`, `Puck`, `Charon`, `Fenrir`) |
 | `/memory` | View saved long-term memories |
+| `/sessions` | List saved SQLite chat sessions |
+| `/resume <id>` | Resume a previous session by ID prefix |
+| `/clear` or `/new` | Start a fresh persistent session |
 | `/status` | Show PC CPU, RAM, disk, and battery status |
-| `/model <id>` | Switch Gemini model (e.g. `/model gemini-2.5-pro`) |
-| `/clear` | Start a new conversation session |
+| `/model <id>` | Switch Gemini model (e.g., `/model gemini-4-neon`) |
 | `/help` | Show available commands |
 | `/exit` | Exit ASUR |
 

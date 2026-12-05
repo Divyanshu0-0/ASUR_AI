@@ -1,10 +1,17 @@
-"""Unit tests for ASUR tools and ADK agent wiring."""
+"""Unit tests for ASUR tools, SQLite sessions, voice helpers, and ADK agent."""
 
 from __future__ import annotations
 
+import asyncio
+import struct
+
 import pytest
+from google.adk.events.event import Event
+from google.adk.sessions.base_session_service import GetSessionConfig
+from google.genai import types
 
 from ASUR.agent import build_asur_agent
+from ASUR.session_store import SqliteSessionService
 from ASUR.tools import (
     fetch_webpage,
     forget_memory,
@@ -22,6 +29,7 @@ from ASUR.tools import (
     set_shell_confirm_handler,
     write_text_file,
 )
+from ASUR.voice import VoiceManager, clean_text_for_speech, compute_pcm16_rms
 
 
 def test_memory_crud_and_prompt_formatting(
@@ -112,6 +120,87 @@ def test_system_and_validation_tools() -> None:
 
 
 def test_agent_instantiation() -> None:
-    agent = build_asur_agent(model="gemini-2.5-flash")
+    agent = build_asur_agent(model="gemini-4-hydrogen")
     assert agent.name == "asur"
     assert len(agent.tools) >= 16
+
+
+def test_sqlite_session_persistence(tmp_path: pytest.TempPathFactory) -> None:
+    db_path = tmp_path / "sessions.db"
+
+    async def _exercise() -> None:
+        svc1 = SqliteSessionService(db_path)
+        sess = await svc1.create_session(
+            app_name="asur_app", user_id="u1", state={"topic": "ai"}
+        )
+        ev1 = Event(
+            author="user",
+            content=types.Content(
+                role="user", parts=[types.Part.from_text(text="Hello ASUR")]
+            ),
+        )
+        ev2 = Event(
+            author="asur",
+            content=types.Content(
+                role="model", parts=[types.Part.from_text(text="Hello! Ready to help.")]
+            ),
+        )
+        await svc1.append_event(sess, ev1)
+        await svc1.append_event(sess, ev2)
+
+        # Simulate process restart with a fresh service instance
+        svc2 = SqliteSessionService(db_path)
+        listed = await svc2.list_sessions(app_name="asur_app", user_id="u1")
+        assert len(listed.sessions) == 1
+        assert listed.sessions[0].id == sess.id
+
+        loaded = await svc2.get_session(
+            app_name="asur_app", user_id="u1", session_id=sess.id
+        )
+        assert loaded is not None
+        assert loaded.state["topic"] == "ai"
+        assert len(loaded.events) == 2
+        assert loaded.events[1].content.parts[0].text == "Hello! Ready to help."
+
+        recent = await svc2.get_session(
+            app_name="asur_app",
+            user_id="u1",
+            session_id=sess.id,
+            config=GetSessionConfig(num_recent_events=1),
+        )
+        assert recent is not None
+        assert len(recent.events) == 1
+
+        await svc2.delete_session(app_name="asur_app", user_id="u1", session_id=sess.id)
+        assert (
+            await svc2.get_session(
+                app_name="asur_app", user_id="u1", session_id=sess.id
+            )
+            is None
+        )
+
+    asyncio.run(_exercise())
+
+
+def test_voice_helpers_and_tts_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = "**Hello** [User](https://example.com)! Check `main.py`.\n```py\nx=1\n```"
+    cleaned = clean_text_for_speech(raw)
+    assert "**" not in cleaned
+    assert "https://example.com" not in cleaned
+    assert "Hello User! Check main.py." in cleaned
+
+    silence_pcm = struct.pack("<4h", 0, 0, 0, 0)
+    loud_pcm = struct.pack("<4h", 1000, -1000, 1000, -1000)
+    assert compute_pcm16_rms(silence_pcm) == 0.0
+    assert compute_pcm16_rms(loud_pcm) == 1000.0
+
+    vm = VoiceManager(tts_engine="gemini")
+    called = {"offline": False}
+    monkeypatch.setattr(vm, "_speak_gemini", lambda _txt: False)
+    monkeypatch.setattr(
+        vm,
+        "_speak_offline",
+        lambda _txt: called.__setitem__("offline", True) or True,
+    )
+    assert vm.speak("Namaste! Kaise ho?") is True
+    assert called["offline"] is True
